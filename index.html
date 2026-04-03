@@ -377,7 +377,6 @@ let data = {
   metas: []
 };
 
-// Load from localStorage
 function loadData(){
   const saved = localStorage.getItem('leo_financeiro');
   if(saved) data = JSON.parse(saved);
@@ -643,7 +642,6 @@ function renderRecentes(){
 }
 
 function renderCharts(){
-  // Mensal
   const meses={};
   [...data.entradas.map(e=>({...e,tipo:'e'})),...data.saidas.map(s=>({...s,tipo:'s'}))].forEach(t=>{
     const m=t.data?t.data.slice(0,7):'2025-01';
@@ -665,7 +663,6 @@ function renderCharts(){
     options:{responsive:true,plugins:{legend:{labels:{color:'#8888a0',font:{size:11}}}},scales:{x:{ticks:{color:'#8888a0',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#8888a0',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}}}}
   });
 
-  // Pizza por categoria
   const cats={};
   data.saidas.forEach(s=>{ cats[s.cat]=(cats[s.cat]||0)+s.val; });
   data.fixos.forEach(f=>{ cats[f.cat]=(cats[f.cat]||0)+f.val; });
@@ -756,9 +753,10 @@ Alertas críticos de risco financeiro identificados.
 [/PROXIMOS_PASSOS]`;
 
   try {
-    const res=await fetch('https://api.anthropic.com/v1/messages',{
+    // ✅ CORRIGIDO: chama /api/claude (proxy serverless) em vez da Anthropic diretamente
+    const res=await fetch('/api/claude',{
       method:'POST',
-      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},
+      headers:{'Content-Type':'application/json','x-api-key':key},
       body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:2000,system:sys,messages:[{role:'user',content:resumo}]})
     });
     if(!res.ok){ const e=await res.json(); throw new Error(e.error?.message||'Erro '+res.status); }
@@ -809,7 +807,6 @@ renderFixos();
 renderMetas();
 updateCards();
 
-// Set today as default date
 document.getElementById('e-data').value=today();
 document.getElementById('s-data').value=today();
 </script>
